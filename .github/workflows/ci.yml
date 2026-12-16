@@ -7,6 +7,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+      - name: Prepare sample environment for Compose validation
+        run: cp .env.core.example .env.core
       - run: python3 -m unittest discover -s tests -v
       - name: Validate nginx configuration
         run: |

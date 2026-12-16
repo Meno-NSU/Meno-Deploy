@@ -1,0 +1,52 @@
+services:
+  core:
+    entrypoint: []
+    command: ["/app/.venv/bin/meno-rag-api"]
+    working_dir: /app
+    environment:
+      MENO_BACKEND_BUILD: "abbr-index-20261216"
+      MENO_BACKEND_NAME: "RAGU v6k3-r1"
+      MENO_BACKEND_VERSION: "nsu-ragu-v6k3-r1-model-id-2026-11-20"
+      VLLM_ENDPOINTS: "${RAGU_PRIMARY_URL:?Set the primary Gemma relay URL}"
+      DEFAULT_MODEL: "gemma-4-26B-A4B-it"
+      CHAT_RESERVE_MODEL: "gemma-4-12B-it"
+      LLM_DISPLAY_NAMES: "gemma-4-26B-A4B-it=Gemma 4 26B"
+      RERANK_CANDIDATES_PER_QUERY: "40"
+      RERANK_CANDIDATES_PER_PAGE: "6"
+      RERANK_CONCURRENCY: "64"
+      ABBREVIATION_INDEX_PATH: "/app/var/abbr-v1-20261216.bin"
+      QDRANT_URL: "${QDRANT_URL:-http://127.0.0.1:6433}"
+      EMBEDDER_URL: "${RAGU_EMBEDDER_URL:-http://127.0.0.1:18001/embedding/v1}"
+      ENGINE_RERANKER_URL: "${RAGU_ENGINE_RERANKER_URL:-http://127.0.0.1:18001/rerank/v1/}"
+      STAND_RESOURCES_DIR: "/app/data"
+      RAGU_GRAPH_DIR: "/app/data/knowledge/ragu_graph"
+      MAX_CONTEXT_CHUNKS: "16"
+      EMBED_CONCURRENCY: "8"
+      GRAPH_MAX_ELEMENTS: "3"
+      GRAPH_HUB_MIN_EDGES: "5000"
+      GRAPH_CHANNEL: "true"
+      GRAPH_ELEMENT_EVIDENCE: "true"
+      CONTEXT_STYLE: "sources"
+      HYBRID_FUSION: "rrfw"
+      RERANK_PROMPT_ORDER: "legacy"
+      RERANK_GUIDANCE: "structured"
+      RERANK_QUESTION_SOURCE: "resolved"
+      QA_EVIDENCE_POLICY: "legacy"
+      EARLY_FIRST_QUERY: "false"
+      EARLY_RERANK: "false"
+      RERANK_PRIORITY: "0"
+      STREAM_SOURCE_ATTRIBUTION: "false"
+      QA_FEWSHOTS_ENABLED: "false"
+      PROMPT_TIMEZONE: "Asia/Novosibirsk"
+      MAX_OUTPUT_TOKENS: "8192"
+      MIN_OUTPUT_TOKENS: "4096"
+      MAX_QA_PROMPT_CHARS: "60000"
+      VLLM_FALLBACK_ENDPOINTS: "${VLLM_FALLBACK_ENDPOINTS:-http://127.0.0.1:9020}"
+  pooling:
+    image: ${CORE_IMAGE:-meno-ragu-core:local}
+    entrypoint: ["/app/.venv/bin/python", "-B"]
+    command: ["/pooling_proxy.py", "--embedding-timeout", "3", "--rerank-timeout", "5", "--fallback-timeout", "9", "--cooldown", "5", "--a6000-rerank-port", "19482"]
+    network_mode: host
+    volumes:
+      - ./docker/models/pooling_proxy.py:/pooling_proxy.py:ro
+    restart: unless-stopped

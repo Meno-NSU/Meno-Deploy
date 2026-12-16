@@ -20,7 +20,8 @@ class ComposeTests(unittest.TestCase):
         command = compose_command() + ['--env-file', '.env.example', '-f', 'compose.yaml']
         for overlay in overlays:
             command += ['-f', f'compose.{overlay}.yaml']
-        result = subprocess.run(command + ['config', '--no-env-resolution', '--format', 'json'], cwd=ROOT, env=env, text=True, capture_output=True, check=True)
+        result = subprocess.run(command + ['config', '--no-env-resolution', '--format', 'json'], cwd=ROOT, env=env, text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
         return json.loads(result.stdout)
 
     def test_all_overlay_combinations(self):
@@ -133,7 +134,9 @@ class ComposeTests(unittest.TestCase):
             self.assertEqual(environment['ENGINE_RERANKER_URL'], 'http://127.0.0.1:8002/v1')
             resources = next(volume for volume in service['volumes'] if volume['target'] == '/app/data')
             self.assertTrue(resources['read_only'])
-            self.assertFalse(resources['bind']['create_host_path'])
+            # Some Compose versions omit false booleans in config --format json.
+            self.assertIn('create_host_path: false', (ROOT / 'compose.backend.yaml').read_text())
+            self.assertFalse(resources.get('bind', {}).get('create_host_path', False))
         self.assertEqual(core['environment']['DATABASE_URL'], migrate['environment']['DATABASE_URL'])
         self.assertEqual(core['depends_on']['migrate']['condition'], 'service_completed_successfully')
         for name, port in (('postgres', 15432), ('redis', 16379)):
