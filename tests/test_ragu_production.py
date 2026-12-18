@@ -23,6 +23,13 @@ class RaguProfileTests(unittest.TestCase):
         self.assertEqual(config["CHAT_RESERVE_MODEL"], "gemma-4-12B-it")
         self.assertEqual(config["ABBREVIATION_INDEX_PATH"], "/app/var/abbr-v1-20261216.bin")
         self.assertEqual(config["RERANK_CONCURRENCY"], "64")
+        self.assertEqual(config["MAX_CONTEXT_CHUNKS"], "20")
+        self.assertEqual(config["RERANK_PROMPT_ORDER"], "question_first")
+        self.assertEqual(config["RERANK_SELECTION"], "adaptive_v1")
+        self.assertEqual(config["GRAPH_MAX_ELEMENTS"], "3")
+        self.assertEqual(config["RERANK_CANDIDATES_PER_PAGE"], "6")
+        self.assertEqual(config["RERANK_CANDIDATES_PER_QUERY"], "40")
+        self.assertEqual(config["EARLY_RERANK"], "false")
         self.assertEqual(config["EMBEDDER_URL"], "http://127.0.0.1:18001/embedding/v1")
         self.assertEqual(config["ENGINE_RERANKER_URL"], "http://127.0.0.1:18001/rerank/v1/")
         mounts = {v["target"]: v for v in core["volumes"]}

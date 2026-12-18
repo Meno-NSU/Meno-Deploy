@@ -4,7 +4,7 @@ services:
     command: ["/app/.venv/bin/meno-rag-api"]
     working_dir: /app
     environment:
-      MENO_BACKEND_BUILD: "abbr-index-20261216"
+      MENO_BACKEND_BUILD: "qiad-20261218"
       MENO_BACKEND_NAME: "RAGU v6k3-r1"
       MENO_BACKEND_VERSION: "nsu-ragu-v6k3-r1-model-id-2026-11-20"
       VLLM_ENDPOINTS: "${RAGU_PRIMARY_URL:?Set the primary Gemma relay URL}"
@@ -20,7 +20,7 @@ services:
       ENGINE_RERANKER_URL: "${RAGU_ENGINE_RERANKER_URL:-http://127.0.0.1:18001/rerank/v1/}"
       STAND_RESOURCES_DIR: "/app/data"
       RAGU_GRAPH_DIR: "/app/data/knowledge/ragu_graph"
-      MAX_CONTEXT_CHUNKS: "16"
+      MAX_CONTEXT_CHUNKS: "20"
       EMBED_CONCURRENCY: "8"
       GRAPH_MAX_ELEMENTS: "3"
       GRAPH_HUB_MIN_EDGES: "5000"
@@ -28,7 +28,8 @@ services:
       GRAPH_ELEMENT_EVIDENCE: "true"
       CONTEXT_STYLE: "sources"
       HYBRID_FUSION: "rrfw"
-      RERANK_PROMPT_ORDER: "legacy"
+      RERANK_PROMPT_ORDER: "question_first"
+      RERANK_SELECTION: "adaptive_v1"
       RERANK_GUIDANCE: "structured"
       RERANK_QUESTION_SOURCE: "resolved"
       QA_EVIDENCE_POLICY: "legacy"
